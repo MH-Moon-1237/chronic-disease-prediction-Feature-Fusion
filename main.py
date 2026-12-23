@@ -1,17 +1,3 @@
-"""Primary implementation for the manuscript's chronic-disease framework.
-
-Pipeline implemented exactly as described in the revised manuscript:
-- 80:20 stratified train/test split (random_state=42)
-- training-only imputation, IQR capping, categorical encoding and feature selection
-- ANOVA F-test + Mutual Information top-7 union selection
-- standardization of numeric predictors; nominal predictors remain unscaled
-- Random Oversampling on training data only
-- eight raw predictors + 28 pairwise interactions (when eight are selected)
-- Decision Tree, Random Forest, XGBoost and RF-XGBoost soft voting
-
-Run:
-    python main.py --data chronic_disease_prediction_dataset.csv
-"""
 from __future__ import annotations
 
 import argparse
@@ -34,8 +20,7 @@ from xgboost import XGBClassifier
 RANDOM_STATE = 42
 TARGET_COLUMN = "HasChronicDisease"
 ID_COLUMNS = ("Patient_ID",)
-# These are nominal variables in Table 2. Preserve their encoded category values
-# rather than treating them as continuous measurements during standardization.
+
 NOMINAL_COLUMNS = {"Gender", "Smoking", "AlcoholIntake", "DietQuality", "FamilyHistory"}
 DEFAULT_DATA_PATH = Path("chronic_disease_prediction_dataset.csv")
 DEFAULT_BUNDLE_PATH = Path("results/model_bundle.joblib")
@@ -191,7 +176,7 @@ def _fit_preprocessing(
         state.update({"numeric_imputer": numeric_imputer, "iqr_lower": lower.to_dict(), "iqr_upper": upper.to_dict()})
 
     if categorical_columns:
-        # Treat nominal predictors as categorical even if a source CSV stores them as 0/1 codes.
+
         train_cat_raw = X_train_raw[categorical_columns].astype("object")
         eval_cat_raw = X_eval_raw[categorical_columns].astype("object")
         categorical_imputer = SimpleImputer(strategy="most_frequent")
