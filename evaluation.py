@@ -1,12 +1,3 @@
-"""Held-out evaluation for the primary chronic-disease experiment (Figures 5-6).
-
-Reports accuracy, positive-class precision/sensitivity/F1, specificity and
-ROC-AUC for Decision Tree, Random Forest, XGBoost and the proposed soft-voting
-ensemble. Saves numerical confusion matrices and held-out predictions.
-
-Run main.py first, or run this file directly to train if no bundle exists:
-    python evaluation.py --data chronic_disease_prediction_dataset.csv
-"""
 from __future__ import annotations
 
 import argparse
