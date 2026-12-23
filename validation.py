@@ -1,25 +1,3 @@
-"""Validation analyses reported in the revised manuscript.
-
-Implements the existing manuscript analyses in one file:
-- training-only stratified 10-fold CV on the 1,200 primary training records
-- 95% percentile-bootstrap CIs from the 300-record held-out predictions
-- paired Wilcoxon signed-rank tests with Holm correction
-- held-out calibration curves and Brier scores (10 uniform bins by default)
-- optional CKD independent-dataset replication (Section 5.6 / Table 16)
-
-Run primary validation:
-    python validation.py --data chronic_disease_prediction_dataset.csv
-
-Optional CKD replication:
-    python validation.py --data chronic_disease_prediction_dataset.csv \\
-        --ckd-data ckd_dataset.csv --ckd-target classification
-
-The manuscript does not currently state the bootstrap resample count or the
-calibration-bin count. Defaults are explicit (10,000 resamples; 10 bins); if
-these defaults are retained, report them in the manuscript.
-"""
-from __future__ import annotations
-
 import argparse
 from pathlib import Path
 from typing import Any
@@ -75,7 +53,6 @@ def run_training_only_cv(bundle: dict[str, Any]) -> tuple[pd.DataFrame, pd.DataF
         y_fold_train = y_train[fit_indices]
         y_fold_validation = y_train[validation_indices]
 
-        # All fitted operations are confined to the fold-training partition.
         pipeline = fit_feature_pipeline(
             X_fold_train, y_fold_train, X_fold_validation,
             selection="union", balance_strategy="ros", use_fusion=True,
@@ -368,12 +345,12 @@ def run_validation(
     calibration, _ = run_calibration(bundle, n_bins=n_bins)
     print(calibration.to_string(index=False, float_format=lambda x: f"{x:.4f}"))
 
-    # Reconciled Table 15: held-out test accuracy/CIs and paired-fold p-values.
+  
     table15 = bootstrap.merge(
         statistical[["Comparison", "Reported p-value", "Holm-adjusted p-value", "Significant at 0.05"]],
         how="left", left_on="Model", right_on="Comparison"
     )
-    # Match baseline comparison p-values to their corresponding model rows.
+   
     for baseline in ["Decision Tree", "Random Forest", "XGBoost"]:
         match = statistical[statistical["Comparison"] == f"Proposed Model vs {baseline}"]
         if not match.empty:
