@@ -9,4 +9,7 @@ xgboost
 shap
 lime
 matplotlib
+scipy
 statsmodels
+joblib
+
