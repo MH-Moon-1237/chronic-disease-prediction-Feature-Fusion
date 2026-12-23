@@ -1,18 +1,4 @@
-"""Experiments corresponding to manuscript Sections 4.3 and 4.4 (Tables 7-14).
 
-Every configuration uses the same stratified 80:20 split (seed 42). Imputation,
-IQR limits, encoding, feature selection, scaling and resampling are fitted on
-training records only. Metrics are recalculated from actual predictions; this
-script does not hard-code the values printed in the manuscript.
-
-Important: the current prose describes Sections 4.3.4 (union + ROS) and 4.3.6
-(full proposed framework) with the same active components. The script reports
-that duplication instead of inventing a different pipeline to force different
-numbers. The manuscript's Table 10/Table 12 configuration distinction must be
-clarified by the authors before final reporting.
-
-Run: python ablation.py --data chronic_disease_prediction_dataset.csv
-"""
 from __future__ import annotations
 
 import argparse
@@ -119,8 +105,6 @@ def run_ablation(data_path: str | Path = DEFAULT_DATA_PATH):
         X, y, test_size=0.20, random_state=RANDOM_STATE, stratify=y
     )
 
-    # These configurations follow the active components stated in Sections 4.3.1-4.3.6.
-    # Sections 4.3.4 and 4.3.6 currently describe the same setup in the manuscript.
     configurations = [
         ("4.3.1 Performance on Imbalanced Data", "union", "none", True),
         ("4.3.2 All Features Without Feature Selection", None, "ros", True),
