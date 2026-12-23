@@ -1,19 +1,3 @@
-"""SHAP and LIME explanations for the complete RF-XGBoost soft-voting model.
-
-SHAP uses a model-agnostic permutation explainer on the complete
-VotingClassifier's predicted class probabilities. The background sample is
-selected from the original (unresampled) training distribution.
-
-LIME explains the same ensemble from the selected predictors. Nominal
-predictors (Gender, Smoking, AlcoholIntake, DietQuality and FamilyHistory)
-are explicitly treated as categorical; numeric continuous predictors retain
-their training-fitted scaling. The 28 pairwise interaction terms are rebuilt
-inside the LIME prediction function.
-
-Run main.py first, or run this file directly to train if no model bundle exists.
-"""
-from __future__ import annotations
-
 import argparse
 from pathlib import Path
 
@@ -109,7 +93,7 @@ def run_xai(
     if X_train_scaled.shape[1] != len(raw_feature_names):
         raise ValueError("Raw feature-name count does not match the saved training matrix.")
 
-    # SHAP: complete soft-voting ensemble, probability output, original train background.
+
     rng = np.random.default_rng(42)
     bg_n = min(background_size, len(X_train_fused))
     bg_indices = rng.choice(len(X_train_fused), size=bg_n, replace=False)
@@ -145,7 +129,7 @@ def run_xai(
         plt.savefig(FIGURES_DIR / filename, dpi=600, bbox_inches="tight")
         plt.close()
 
-    # Select one representative correctly predicted example per class, if available.
+
     selected_examples, selected_rows = [], []
     for class_id, label, class_explanation in [(0, "class0", class0), (1, "class1", class1)]:
         candidates = np.where((y_pred[:explain_n] == class_id) & (y_test[:explain_n] == class_id))[0]
@@ -173,8 +157,7 @@ def run_xai(
         _save_shap_force_plot(shap, local_explanation, FIGURES_DIR / output_name)
     pd.DataFrame(selected_rows).to_csv(RESULTS_DIR / "xai_selected_examples.csv", index=False)
 
-    # LIME: explain the same ensemble using selected predictors and a wrapper
-    # that reconstructs the fitted pairwise-interaction representation.
+   
     polynomial = pipeline["polynomial"]
     interaction_scaler = pipeline["interaction_scaler"]
     n_raw = len(raw_feature_names)
@@ -202,8 +185,7 @@ def run_xai(
         random_state=42,
     )
 
-    # Aggregate by original feature index (not by sample-specific threshold text).
-    # The manuscript discusses mean feature-contribution weights for both classes.
+    
     contribution_sums = {0: np.zeros(len(raw_feature_names)), 1: np.zeros(len(raw_feature_names))}
     contribution_counts = {0: np.zeros(len(raw_feature_names)), 1: np.zeros(len(raw_feature_names))}
     for row in X_test_scaled:
